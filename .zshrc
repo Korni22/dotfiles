@@ -1,5 +1,8 @@
 # If you come from bash you might have to change your $PATH.
 export PATH=$HOME/bin:/usr/local/bin:/usr/local/sbin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/opt/go/libexec/bin:$PATH
+export PATH="/opt/homebrew/sbin:$PATH"
+export PATH="/Users/korni22/.bun/bin:$PATH"
+export XDG_CONFIG_HOME="/Users/korni22/.config"
 
 # Path to your oh-my-zsh installation.
 export ZSH=$HOME/.oh-my-zsh
@@ -14,13 +17,13 @@ ZSH_THEME="gentoo"
 
 # Uncomment the following line to use hyphen-insensitive completion. Case
 # sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
+HYPHEN_INSENSITIVE="true"
 
 # Uncomment the following line to disable bi-weekly auto-update checks.
-DISABLE_AUTO_UPDATE="false"
+DISABLE_AUTO_UPDATE="true"
 
 # Uncomment the following line to change how often to auto-update (in days).
-export UPDATE_ZSH_DAYS=7
+# export UPDATE_ZSH_DAYS=7
 
 # Uncomment the following line to disable colors in ls.
 # DISABLE_LS_COLORS="true"
@@ -29,12 +32,14 @@ export UPDATE_ZSH_DAYS=7
 # DISABLE_AUTO_TITLE="true"
 
 # Uncomment the following line to enable command auto-correction.
-ENABLE_CORRECTION="true"
+# ENABLE_CORRECTION="true"
 
 # Uncomment the following line to display red dots whilst waiting for completion.
-COMPLETION_WAITING_DOTS="true"
+# COMPLETION_WAITING_DOTS="true"
 
-ZSH_DISABLE_COMPFIX="true"
+# Speedup
+# ZSH_DISABLE_COMPFIX="true"
+# DISABLE_MAGIC_FUNCTIONS="true"
 
 # Uncomment the following line if you want to disable marking untracked files
 # under VCS as dirty. This makes repository status check for large repositories
@@ -53,16 +58,31 @@ ZSH_DISABLE_COMPFIX="true"
 # Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(zsh-completions zsh-autosuggestions brew docker kubectl)
+# plugins=(zsh-completions zsh-autosuggestions aws autoenv brew docker eza kubectl opentofu)
+plugins=(
+    zsh-autosuggestions
+    aws
+    autoenv
+    brew
+    docker
+    eza
+    kubectl
+    opentofu
+)
+
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE="20"
+ZSH_AUTOSUGGEST_USE_ASYNC=1
 
 source $ZSH/oh-my-zsh.sh
+# eval "$(starship init zsh)"
 
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
 
 # You may need to manually set your language environment
-# export LANG=en_US.UTF-8
+export LANG=en_US.UTF-8
+export LC_ALL=de_DE.UTF-8
 
 # Preferred editor for local and remote sessions
 # if [[ -n $SSH_CONNECTION ]]; then
@@ -95,24 +115,76 @@ setopt inc_append_history
 
 source ~/.local.rc
 
-
 # speedscale env vars
 # export SPEEDSCALE_HOME=/Users/korni22/.speedscale
 # export PATH=$PATH:$SPEEDSCALE_HOME
-
-eval $(thefuck --alias)
 
 export EDITOR=nano
 export VISUAL="$EDITOR"
 
 # 1Password SSH Agent
 export SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
- 
+
 # 1Password CLI
-eval "$(op completion zsh)"; compdef _op op
-source /Users/korni22/.config/op/plugins.sh
+# eval "$(op completion zsh)"; compdef _op op
+source ~/.config/op/plugins.sh
 
 # Ruby stuff
-PATH="/usr/local/opt/ruby/bin:/usr/local/lib/ruby/gems/3.2.0/bin:$PATH"
+# PATH="/usr/local/opt/ruby/bin:/usr/local/lib/ruby/gems/3.2.0/bin:$PATH"
 export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
+# export LDFLAGS="-L/opt/homebrew/opt/ruby@3.2/lib"
+# export CPPFLAGS="-I/opt/homebrew/opt/ruby@3.2/include"
+
+#
 export PATH="${PATH}:${HOME}/.krew/bin"
+export PATH="$PATH:$HOME/.local/bin"
+eval "$(atuin init zsh --disable-up-arrow)"
+
+if [[ -n $GHOSTTY_RESOURCES_DIR ]]; then
+    source "$GHOSTTY_RESOURCES_DIR"/shell-integration/zsh/ghostty-integration
+fi
+
+eval "$(direnv hook zsh)"
+
+# bun completions
+# [ -s "/Users/korni22/.bun/_bun" ] && source "/Users/korni22/.bun/_bun"
+
+if [[ "$ENABLE_CORRECTION" == "true" ]]; then
+  alias cp='nocorrect cp'
+  alias man='nocorrect man'
+  alias mkdir='nocorrect mkdir'
+  alias mv='nocorrect mv'
+  alias sudo='nocorrect sudo'
+  alias su='nocorrect su'
+
+  setopt correct_all
+fi
+
+source "$HOME"/.tenv.completion.zsh
+
+alias ls='eza'
+alias cp='cp -c'
+alias hd='rex run --label diff --split=right -- hunk diff --watch'
+
+# GITHUB_ACCESS_TOKEN=$(gh auth token)
+# export GITHUB_ACCESS_TOKEN
+# GITHUB_TOKEN=$(gh auth token)
+# export GITHUB_TOKEN
+eval "$(git flow shell-init zsh)"
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+
+# >>> rex-agent-restore >>>
+[[ -r '/opt/homebrew/share/rex-agent-restore/rex-agent-restore.zsh' ]] && source '/opt/homebrew/share/rex-agent-restore/rex-agent-restore.zsh'
+# <<< rex-agent-restore <<<
+
+# pnpm
+export PNPM_HOME='/Users/korni22/Library/pnpm'
+case ":$PATH:" in
+  ":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end

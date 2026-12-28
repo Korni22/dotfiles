@@ -1,0 +1,61 @@
+# Machine setup. Preview: mise bootstrap --dry-run   Apply: mise bootstrap
+
+[dotfiles]
+"~/.zshrc" = { source = ".zshrc", mode = "symlink" }
+"~/.gitconfig" = { source = ".gitconfig", mode = "symlink" }
+"~/.gitignore" = { source = ".gitignore", mode = "symlink" }
+"~/.ackrc" = { source = ".ackrc", mode = "symlink" }
+"~/.hushlogin" = { source = ".hushlogin", mode = "symlink" }
+"~/.tmux.conf" = { source = "tmux.conf", mode = "symlink" }
+
+# .zshrc needs oh-my-zsh and this plugin
+[bootstrap.repos]
+"~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git" }
+
+[bootstrap.hooks.post-repos]
+run = '''
+p=~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+[ -d "$p" ] || git clone https://github.com/zsh-users/zsh-autosuggestions "$p"
+'''
+
+# Homebrew stays in charge of packages
+[tasks.bootstrap]
+run = "brew bundle install --no-upgrade --file=Brewfile"
+
+[tasks.brewfile-sync]
+description = "Rewrite the Brewfile from what is installed"
+run = "bin/brewfile-sync"
+
+# Daily; launchd catches up after sleep
+[bootstrap.macos.launchd.agents.brewfile-sync]
+program = "{{ config_root }}/bin/brewfile-sync"
+start_calendar_interval = { hour = 13, minute = 0 }
+process_type = "Background"
+stdout_path = "~/Library/Logs/brewfile-sync.log"
+stderr_path = "~/Library/Logs/brewfile-sync.log"
+
+# Values as set on this Mac on 2026-12-28. The older `defaults` script is not run.
+[bootstrap.settings.macos.finder]
+show_pathbar = true
+show_status_bar = true
+show_extensions_warning = false
+
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleKeyboardUIMode = 2
+KeyRepeat = 2.0 # macOS stores these as floats
+InitialKeyRepeat = 30.0
+AppleShowAllExtensions = true
+AppleShowScrollBars = "WhenScrolling"
+NSNavPanelExpandedStateForSaveMode = true
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+size-immutable = true
+tilesize = 68.0
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+FXDefaultSearchScope = "SCcf"
+WarnOnEmptyTrash = false
+
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
+DSDontWriteNetworkStores = true
+DSDontWriteUSBStores = true

@@ -1,0 +1,25 @@
+#!/bin/bash
+# Rewrite the Brewfile from what is installed on this Mac.
+# Never commits: review the result with `git diff Brewfile`.
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# Homebrew keeps its tap trust list here; launchd doesn't set this, and without it
+# formulae from third-party taps silently go missing from the dump
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export HOMEBREW_NO_AUTO_UPDATE=1
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+# --no-describe: a multi-line cask description (tiger-cli) breaks the Brewfile syntax
+brew bundle dump --force --no-describe --file="$tmp/dump"
+
+# id 0 = app that mas can't map to the App Store, so it can't be installed
+grep -vE '^mas .*, id: 0$' "$tmp/dump" > "$tmp/Brewfile"
+
+# Refuse to replace the Brewfile with something that doesn't parse
+brew bundle list --all --file="$tmp/Brewfile" > /dev/null
+
+cmp -s "$tmp/Brewfile" "$repo/Brewfile" || cat "$tmp/Brewfile" > "$repo/Brewfile"
