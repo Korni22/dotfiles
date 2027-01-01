@@ -26,6 +26,7 @@ tap "gittower/tap"
 tap "homebrew-ffmpeg/ffmpeg", trusted: true
 tap "homeport/tap"
 tap "jandedobbeleer/oh-my-posh", trusted: true
+tap "jdx/arbitre", "https://github.com/jdx/arbitre"
 tap "johanhaleby/kubetail"
 tap "justrach/nanobrew", "https://github.com/justrach/nanobrew", trusted: true
 tap "juwens/pputil", trusted: true
@@ -50,6 +51,7 @@ tap "siderolabs/tap"
 tap "sidneys/homebrew"
 tap "steipete/tap", trusted: true
 tap "teamookla/speedtest", trusted: true
+tap "thevilfer/tap"
 tap "timescale/tap", trusted: true
 tap "tofuutils/tap", trusted: true
 tap "tw93/tap", trusted: { formulae: ["mole"] }
@@ -100,7 +102,6 @@ brew "dua-cli"
 brew "e2fsprogs"
 brew "eksctl"
 brew "esphome"
-brew "openssl@3"
 brew "eza"
 brew "uv"
 brew "fastmcp"
@@ -115,6 +116,7 @@ brew "ggshield"
 brew "gh"
 brew "git"
 brew "git-cliff"
+brew "openssl@3"
 brew "git-filter-repo"
 brew "git-lfs"
 brew "glow"
@@ -274,6 +276,7 @@ brew "raine/claude-history/claude-history", link: false, trusted: true
 brew "siderolabs/tap/talosctl", trusted: true
 brew "sidneys/homebrew/unrar", trusted: true
 brew "sidneys/homebrew/wireproxy", trusted: true
+brew "thevilfer/tap/better-tg-cli", trusted: true
 brew "unhappychoice/tap/gitlogue", trusted: true
 brew "vantage-sh/tap/vantage-mcp-server", trusted: true
 brew "wpscanteam/tap/wpscan", trusted: true
@@ -286,6 +289,7 @@ cask "anomaly-spaceman"
 cask "anydesk"
 cask "anytype"
 cask "appcleaner"
+cask "jdx/arbitre/arbitre"
 cask "audacity"
 cask "bitbox"
 cask "charles"
